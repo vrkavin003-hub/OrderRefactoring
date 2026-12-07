@@ -1,2 +1,4 @@
-# Preserve the submitted prompt exactly, including its line endings.
+# Preserve embedded source and prompt text, including its line endings.
 /INITIAL_PROMPT.md -text
+/Original/OrderController.cs -text
+/SUBMISSION.md -text
