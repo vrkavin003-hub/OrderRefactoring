@@ -2,12 +2,17 @@ using Microsoft.EntityFrameworkCore;
 using OrderApi.Data;
 using OrderApi.Repositories;
 using OrderApi.Services;
+using OrderApi.Services.Shipping;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddScoped<IOrderService, OrderService>();
+// Registration order sets the country order in the validation message: IN, US, GB.
+builder.Services.AddSingleton<IShippingStrategy, IndiaShippingStrategy>();
+builder.Services.AddSingleton<IShippingStrategy, UnitedStatesShippingStrategy>();
+builder.Services.AddSingleton<IShippingStrategy, GreatBritainShippingStrategy>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddDbContext<OrderDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Orders")));

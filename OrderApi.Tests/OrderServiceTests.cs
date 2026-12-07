@@ -4,17 +4,25 @@ using OrderApi.Models;
 using OrderApi.Repositories;
 using OrderApi.Requests;
 using OrderApi.Services;
+using OrderApi.Services.Shipping;
 using Xunit;
 
 namespace OrderApi.Tests;
 
 public class OrderServiceTests
 {
+    private static readonly IShippingStrategy[] ShippingStrategies =
+    [
+        new IndiaShippingStrategy(),
+        new UnitedStatesShippingStrategy(),
+        new GreatBritainShippingStrategy()
+    ];
+
     [Fact]
     public async Task Create_IncludesBothItemsInSubtotalAndTotal()
     {
         var repository = new FakeOrderRepository();
-        var service = new OrderService(repository);
+        var service = new OrderService(repository, ShippingStrategies);
 
         var result = await service.CreateAsync(OrderRequests.StandardIndiaOrder(), TestContext.Current.CancellationToken);
 
@@ -22,18 +30,64 @@ public class OrderServiceTests
         Assert.Equal((170m, 170m, 2), (order.Subtotal, order.Total, order.Items.Count));
         Assert.Equal(2, Assert.Single(repository.SavedOrders).Lines.Count);
     }
+    [Fact]
+    public async Task Create_NegativeQuantityOnSecondItem_ReturnsValidationErrorWithoutSaving()
+    {
+        var repository = new FakeOrderRepository();
+        var request = OrderRequests.StandardIndiaOrder();
+        request.Items![1]!.Quantity = -5;
+
+        var result = await new OrderService(repository, ShippingStrategies).CreateAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Empty(repository.SavedOrders);
+        var invalid = Assert.IsType<OrderCreationResult.Invalid>(result);
+        Assert.Equal("items[1].quantity", invalid.Field);
+        Assert.Equal("Quantity must be between 1 and 100.", invalid.Message);
+    }
+
+    [Fact]
+    public async Task Create_UnsupportedCountry_ReturnsValidationErrorWithoutTouchingRepository()
+    {
+        var repository = new FakeOrderRepository();
+        var request = OrderRequests.StandardIndiaOrder();
+        request.Country = "FR";
+
+        var result = await new OrderService(repository, ShippingStrategies).CreateAsync(request, TestContext.Current.CancellationToken);
+
+        var invalid = Assert.IsType<OrderCreationResult.Invalid>(result);
+        Assert.Equal("country", invalid.Field);
+        Assert.Equal("Use IN, US, or GB as the shipping country.", invalid.Message);
+        Assert.Empty(repository.Tokens);
+        Assert.Empty(repository.SavedOrders);
+    }
+
+    [Fact]
+    public async Task Create_CountryWithoutRegisteredStrategy_IsRejectedUsingOnlyRegisteredCountries()
+    {
+        var repository = new FakeOrderRepository();
+        var request = OrderRequests.StandardIndiaOrder();
+        request.Country = "US";
+
+        var result = await new OrderService(repository, [new IndiaShippingStrategy()]).CreateAsync(request, TestContext.Current.CancellationToken);
+
+        var invalid = Assert.IsType<OrderCreationResult.Invalid>(result);
+        Assert.Equal("country", invalid.Field);
+        Assert.Equal("Use IN as the shipping country.", invalid.Message);
+        Assert.Empty(repository.SavedOrders);
+    }
 
     [Fact]
     public async Task Create_NullCustomerEmail_ReturnsValidationErrorWithoutSaving()
     {
         var repository = new FakeOrderRepository();
-        var service = new OrderService(repository);
+        var service = new OrderService(repository, ShippingStrategies);
 
         var result = await service.CreateAsync(OrderRequests.StandardIndiaOrder(email: null), TestContext.Current.CancellationToken);
 
         Assert.Empty(repository.SavedOrders);
         var invalid = Assert.IsType<OrderCreationResult.Invalid>(result);
         Assert.Equal("customerEmail", invalid.Field);
+        Assert.Equal("Enter a customer email address.", invalid.Message);
     }
 
     [Theory]
@@ -43,7 +97,7 @@ public class OrderServiceTests
     public async Task Create_OutOfRangeQuantityOnFirstItem_ReturnsValidationErrorWithoutSaving(int quantity)
     {
         var repository = new FakeOrderRepository();
-        var service = new OrderService(repository);
+        var service = new OrderService(repository, ShippingStrategies);
 
         var result = await service.CreateAsync(OrderRequests.StandardIndiaOrder(firstQuantity: quantity), TestContext.Current.CancellationToken);
 
@@ -59,7 +113,7 @@ public class OrderServiceTests
     public async Task Create_SingleItemAtQuantityBoundary_IncludesTheItem(int quantity, int expectedSubtotal)
     {
         var repository = new FakeOrderRepository();
-        var service = new OrderService(repository);
+        var service = new OrderService(repository, ShippingStrategies);
         var request = OrderRequests.StandardIndiaOrder(firstQuantity: quantity);
         request.Items!.RemoveAt(1);
 
@@ -75,7 +129,7 @@ public class OrderServiceTests
     public async Task Post_ForwardsRequestCancellationTokenToEveryRepositoryCall()
     {
         var repository = new FakeOrderRepository();
-        var controller = new OrderController(new OrderService(repository));
+        var controller = new OrderController(new OrderService(repository, ShippingStrategies));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 
         var result = await controller.Post(OrderRequests.StandardIndiaOrder(), cancellation.Token);
@@ -98,7 +152,7 @@ public class OrderServiceTests
         request.Country = country;
         request.Items = [new CreateOrderLineRequest { Sku = "BOOK", Quantity = 1, UnitPrice = subtotalCents / 100m }];
 
-        var result = await new OrderService(repository).CreateAsync(request, TestContext.Current.CancellationToken);
+        var result = await new OrderService(repository, ShippingStrategies).CreateAsync(request, TestContext.Current.CancellationToken);
 
         var order = Assert.IsType<OrderCreationResult.Created>(result).Order;
         Assert.Equal(discountCents / 100m, order.Discount);
@@ -123,7 +177,7 @@ public class OrderServiceTests
         request.Country = country;
         request.Express = express;
         request.Items = [new CreateOrderLineRequest { Sku = "BOOK", Quantity = 1, UnitPrice = subtotalCents / 100m }];
-        var service = new OrderService(new FakeOrderRepository());
+        var service = new OrderService(new FakeOrderRepository(), ShippingStrategies);
 
         var result = await service.CreateAsync(request, TestContext.Current.CancellationToken);
 
@@ -140,7 +194,7 @@ public class OrderServiceTests
             new CreateOrderLineRequest { Sku = "BOOK", Quantity = 1, UnitPrice = 1.005m },
             new CreateOrderLineRequest { Sku = "PEN", Quantity = 1, UnitPrice = 1.005m }
         ];
-        var service = new OrderService(new FakeOrderRepository());
+        var service = new OrderService(new FakeOrderRepository(), ShippingStrategies);
 
         var result = await service.CreateAsync(request, TestContext.Current.CancellationToken);
 

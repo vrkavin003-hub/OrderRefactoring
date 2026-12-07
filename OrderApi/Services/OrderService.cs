@@ -2,10 +2,11 @@ using OrderApi.Models;
 using OrderApi.Repositories;
 using OrderApi.Requests;
 using OrderApi.Responses;
+using OrderApi.Services.Shipping;
 
 namespace OrderApi.Services;
 
-public class OrderService(IOrderRepository repository) : IOrderService
+public class OrderService(IOrderRepository repository, IEnumerable<IShippingStrategy> shippingStrategies) : IOrderService
 {
     private const int MaxReferenceLength = 30;
     private const int MaxItems = 25;
@@ -19,19 +20,8 @@ public class OrderService(IOrderRepository repository) : IOrderService
     private const decimal StandardDiscountRate = 0.05m;
     private const decimal LoyaltyDiscountRate = 0.10m;
 
-    private const string India = "IN";
-    private const string UnitedStates = "US";
-    private const string GreatBritain = "GB";
-    private const decimal IndiaFreeStandardShippingThreshold = 100m;
-    private const decimal ReducedExpressShippingThreshold = 1000m;
-    private const decimal IndiaStandardFee = 20m;
-    private const decimal IndiaExpressFee = 60m;
-    private const decimal UnitedStatesStandardFee = 55m;
-    private const decimal UnitedStatesExpressFee = 120m;
-    private const decimal UnitedStatesReducedExpressFee = 80m;
-    private const decimal GreatBritainStandardFee = 50m;
-    private const decimal GreatBritainExpressFee = 110m;
-    private const decimal GreatBritainReducedExpressFee = 75m;
+    // The registered strategies decide which countries are supported, in registration order.
+    private readonly IReadOnlyList<IShippingStrategy> shippingStrategies = shippingStrategies.ToList();
 
     public async Task<OrderCreationResult> CreateAsync(CreateOrderRequest? request, CancellationToken cancellationToken)
     {
@@ -58,9 +48,10 @@ public class OrderService(IOrderRepository repository) : IOrderService
 
         var customerEmail = request.CustomerEmail.Trim().ToLowerInvariant();
         var country = request.Country?.Trim().ToUpperInvariant();
-        if (country is not (India or UnitedStates or GreatBritain))
+        var shippingStrategy = shippingStrategies.FirstOrDefault(strategy => strategy.Country == country);
+        if (shippingStrategy is null)
         {
-            return new OrderCreationResult.Invalid("country", "Use IN, US, or GB as the shipping country.");
+            return new OrderCreationResult.Invalid("country", $"Use {DescribeSupportedCountries()} as the shipping country.");
         }
 
         var items = request.Items;
@@ -110,12 +101,12 @@ public class OrderService(IOrderRepository repository) : IOrderService
         var previousOrderCount = await repository.CountOrdersForEmailAsync(customerEmail, cancellationToken);
         var subtotal = lines.Sum(line => line.LineTotal);
         var discount = CalculateDiscount(subtotal, previousOrderCount);
-        var shipping = CalculateShipping(country, request.Express, subtotal);
+        var shipping = shippingStrategy.CalculateShipping(request.Express, subtotal);
         var order = new Order
         {
             Reference = reference,
             CustomerEmail = customerEmail,
-            Country = country,
+            Country = shippingStrategy.Country,
             Express = request.Express,
             Subtotal = subtotal,
             Discount = discount,
@@ -149,16 +140,18 @@ public class OrderService(IOrderRepository repository) : IOrderService
         return RoundMoney(subtotal * rate);
     }
 
-    private static decimal CalculateShipping(string country, bool express, decimal subtotal) => (country, express) switch
+    // Builds "IN, US, or GB" from the registered strategies.
+    private string DescribeSupportedCountries()
     {
-        (India, false) => subtotal < IndiaFreeStandardShippingThreshold ? IndiaStandardFee : 0m,
-        (India, true) => IndiaExpressFee,
-        (UnitedStates, false) => UnitedStatesStandardFee,
-        (UnitedStates, true) => subtotal < ReducedExpressShippingThreshold ? UnitedStatesExpressFee : UnitedStatesReducedExpressFee,
-        (GreatBritain, false) => GreatBritainStandardFee,
-        (GreatBritain, true) => subtotal < ReducedExpressShippingThreshold ? GreatBritainExpressFee : GreatBritainReducedExpressFee,
-        _ => throw new ArgumentOutOfRangeException(nameof(country))
-    };
+        var countries = shippingStrategies.Select(strategy => strategy.Country).ToList();
+        return countries.Count switch
+        {
+            0 => "a supported country",
+            1 => countries[0],
+            2 => $"{countries[0]} or {countries[1]}",
+            _ => $"{string.Join(", ", countries.Take(countries.Count - 1))}, or {countries[^1]}"
+        };
+    }
 
     private static decimal RoundMoney(decimal amount) => Math.Round(amount, MoneyDecimalPlaces, MidpointRounding.AwayFromZero);
 }
