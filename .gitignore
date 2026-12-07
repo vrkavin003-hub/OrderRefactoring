@@ -1,0 +1,26 @@
+# Build and test output
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+
+# IDE and local temporary files
+.vs/
+*.user
+*.suo
+*.tmp
+*.log
+
+# Local SQLite databases and sidecar files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+secrets.json

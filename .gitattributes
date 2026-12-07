@@ -1,0 +1,2 @@
+# Preserve the submitted prompt exactly, including its line endings.
+/INITIAL_PROMPT.md -text
