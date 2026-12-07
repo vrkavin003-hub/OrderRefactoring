@@ -2,8 +2,7 @@
 
 ## 1. GitHub repository URL
 
-**Pending.** Expected destination after approval and access confirmation is
-`https://github.com/thinkbridge-thinkschool/OrderRefactoring`.
+[vrkavin003-hub/OrderRefactoring](https://github.com/vrkavin003-hub/OrderRefactoring) is the repository currently configured as `origin`. The assignment specifies `thinkbridge-thinkschool` as the destination organization.
 
 ## 2. Initial AI generation prompt
 
@@ -1030,7 +1029,7 @@ dotnet test exit code: 0
 
 ## 7. GitHub Actions CI run URL
 
-**Pending.** Replace this placeholder with the successful `/actions/runs/<run-id>` URL after the workflow runs on GitHub.
+[Successful Order API CI run](https://github.com/vrkavin003-hub/OrderRefactoring/actions/runs/47780167869) for commit `5a127fb` on `main`. The Ubuntu runner completed restore, the Release build, the Release tests, and the `order-api-test-results` TRX artifact upload.
 
 ## 8. Learning reflection
 

@@ -1,5 +1,7 @@
 # Order Refactoring
 
+[![Order API CI](https://github.com/vrkavin003-hub/OrderRefactoring/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vrkavin003-hub/OrderRefactoring/actions/workflows/ci.yml)
+
 Order API is a small ASP.NET Core application that accepts an order, validates its items, calculates the price, and saves it to SQLite. The refactored `POST /api/orders` endpoint keeps HTTP handling, business rules, and database access in separate layers.
 
 ## Thinkschool Day 1 objective
@@ -166,14 +168,10 @@ OrderRefactoring/
 
 ## GitHub Actions and CI badge
 
-The [Order API CI workflow](.github/workflows/ci.yml) runs on Ubuntu after pushes to `main` or `master` and on pull requests targeting those branches. The Actions tab also supports a manual run. The job builds and tests in Release and uploads the TRX results as `order-api-test-results`, including when a test fails. Remote CI status is pending until the workflow runs on GitHub.
+The [Order API CI workflow](.github/workflows/ci.yml) runs on Ubuntu after pushes to `main` or `master` and on pull requests targeting those branches. The Actions tab also supports a manual run. The job builds and tests in Release and uploads the TRX results as `order-api-test-results`, including when a test fails.
 
-Local verification covered the Release build and all 30 tests on Windows, workflow linting, exact-case project paths, and a `linux-x64` cross-build of both projects. Running the suite on Ubuntu is pending the remote workflow.
+The first run on `main` succeeded on Ubuntu for commit `5a127fb`. Restore, Release build, Release tests, and TRX artifact upload all completed successfully. [Successful CI run](https://github.com/vrkavin003-hub/OrderRefactoring/actions/runs/47780167869)
 
-After the repository is available, open **Actions → Order API CI**. Open the run for the submitted commit, verify the run succeeded, and copy its `/actions/runs/<run-id>` URL into [SUBMISSION.md](SUBMISSION.md). The run page shows the build and test steps and the downloadable test artifact. [GitHub run history instructions](https://docs.github.com/en/actions/how-tos/monitor-workflows/view-workflow-run-history)
+Local verification covered the Release build and all 30 tests on Windows, workflow linting, exact-case project paths, and a `linux-x64` cross-build of both projects.
 
-To add the badge, choose **Create status badge** on the workflow page, select `main`, and paste the generated Markdown below the README title. You can also replace `OWNER` and `REPOSITORY` in this template with the verified URL components. For the assigned organization and suggested repository name, those values are `thinkbridge-thinkschool` and `OrderRefactoring`. [GitHub badge instructions](https://docs.github.com/en/actions/how-tos/monitor-workflows/add-a-status-badge)
-
-```markdown
-[![Order API CI](https://github.com/OWNER/REPOSITORY/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OWNER/REPOSITORY/actions/workflows/ci.yml)
-```
+Open **Actions → Order API CI** to see newer runs and download their test artifacts. To regenerate the badge, choose **Create status badge** on the workflow page and select `main`. [GitHub run history instructions](https://docs.github.com/en/actions/how-tos/monitor-workflows/view-workflow-run-history) · [GitHub badge instructions](https://docs.github.com/en/actions/how-tos/monitor-workflows/add-a-status-badge)
