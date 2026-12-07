@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using OrderApi.Data;
 using OrderApi.Models;
 using OrderApi.Requests;
@@ -7,8 +6,19 @@ using OrderApi.Requests;
 namespace OrderApi.Controllers;
 
 [Route("api/orders")]
-public class OrderController(OrderDbContext db) : ControllerBase
+public class OrderController : ControllerBase
 {
+    private readonly ILegacyOrderData orderData;
+
+    public OrderController(OrderDbContext db) : this(new LegacyOrderData(db))
+    {
+    }
+
+    internal OrderController(ILegacyOrderData orderData)
+    {
+        this.orderData = orderData;
+    }
+
     [HttpPost]
     public async Task<object> Post([FromBody] CreateOrderRequest? x)
     {
@@ -90,7 +100,7 @@ public class OrderController(OrderDbContext db) : ControllerBase
         var b = false;
         try
         {
-            b = db.Orders.Any(q => q.Reference == r);
+            b = orderData.ReferenceExists(r);
         }
         catch { }
 
@@ -107,7 +117,7 @@ public class OrderController(OrderDbContext db) : ControllerBase
         var n = 0;
         try
         {
-            n = db.Orders.Count(q => q.CustomerEmail == e);
+            n = orderData.CountOrdersForEmail(e);
         }
         catch { }
 
@@ -252,17 +262,14 @@ public class OrderController(OrderDbContext db) : ControllerBase
 
         try
         {
-            db.Orders.Add(o);
-            db.SaveChanges();
+            orderData.Save(o);
         }
         catch { }
 
         var v = o;
         try
         {
-            v = db.Orders.AsNoTracking()
-                .Include(q => q.Lines)
-                .FirstOrDefault(q => q.Id == o.Id) ?? o;
+            v = orderData.FindWithLines(o.Id) ?? o;
         }
         catch { }
 

@@ -1,0 +1,91 @@
+C:\Users\Kavin\OrderRefactoring\OrderApi\OrderApi.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  OrderApi -> C:\Users\Kavin\OrderRefactoring\OrderApi\bin\Debug\net10.0\OrderApi.dll
+  OrderApi.Tests -> C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\bin\Debug\net10.0\OrderApi.Tests.dll
+Test run for C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\bin\Debug\net10.0\OrderApi.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v4.0.1+0f7d528729 (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.58]   Discovering: OrderApi.Tests
+[xUnit.net 00:00:01.87]   Discovered:  OrderApi.Tests
+[xUnit.net 00:00:02.17]   Starting:    OrderApi.Tests
+[xUnit.net 00:00:02.56]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.56]       Expected: Tuple (400, 0)
+[xUnit.net 00:00:02.56]     OrderApi.Tests.OrderControllerTests.Post_ZeroQuantityOnFirstItem_ReturnsValidationErrorWithoutSaving [FAIL]
+[xUnit.net 00:00:02.56]       Actual:   Tuple (201, 1)
+[xUnit.net 00:00:02.56]       Stack Trace:
+[xUnit.net 00:00:02.56]         C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderControllerTests.cs(57,0): at OrderApi.Tests.OrderControllerTests.Post_ZeroQuantityOnFirstItem_ReturnsValidationErrorWithoutSaving()
+[xUnit.net 00:00:02.56]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.58]     OrderApi.Tests.OrderControllerTests.Post_NullCustomerEmail_ReturnsValidationErrorWithoutSaving [FAIL]
+[xUnit.net 00:00:02.58]       Assert.Null() Failure: Value is not null
+[xUnit.net 00:00:02.58]       Expected: null
+[xUnit.net 00:00:02.58]       Actual:   System.NullReferenceException: Object reference not set to an instance of an object.
+[xUnit.net 00:00:02.58]          at OrderApi.Controllers.OrderController.Post(CreateOrderRequest x) in C:\Users\Kavin\OrderRefactoring\OrderApi\Controllers\OrderController.cs:line 58
+[xUnit.net 00:00:02.58]          at OrderApi.Tests.OrderControllerTests.<>c__DisplayClass1_0.<<Post_NullCustomerEmail_ReturnsValidationErrorWithoutSaving>b__0>d.MoveNext() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderControllerTests.cs:line 37
+[xUnit.net 00:00:02.58]       --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.58]          at Xunit.Record.ExceptionAsync(Func`1 testCode) in /_/src/xunit.v3.core/Record.cs:line 97
+[xUnit.net 00:00:02.58]       Stack Trace:
+[xUnit.net 00:00:02.58]         C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderControllerTests.cs(41,0): at OrderApi.Tests.OrderControllerTests.Post_NullCustomerEmail_ReturnsValidationErrorWithoutSaving()
+[xUnit.net 00:00:02.58]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.70]     OrderApi.Tests.OrderControllerTests.Post_IncludesBothItemsInSubtotalAndTotal [FAIL]
+[xUnit.net 00:00:02.70]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.70]       Expected: Tuple (170, 170, 2)
+[xUnit.net 00:00:02.70]       Actual:   Tuple (120, 120, 1)
+[xUnit.net 00:00:02.70]       Stack Trace:
+[xUnit.net 00:00:02.70]         C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderControllerTests.cs(25,0): at OrderApi.Tests.OrderControllerTests.Post_IncludesBothItemsInSubtotalAndTotal()
+[xUnit.net 00:00:02.70]         --- End of stack trace from previous location ---
+  Failed OrderApi.Tests.OrderControllerTests.Post_ZeroQuantityOnFirstItem_ReturnsValidationErrorWithoutSaving [202 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (400, 0)
+Actual:   Tuple (201, 1)
+  Stack Trace:
+     at OrderApi.Tests.OrderControllerTests.Post_ZeroQuantityOnFirstItem_ReturnsValidationErrorWithoutSaving() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderControllerTests.cs:line 57
+--- End of stack trace from previous location ---
+  Failed OrderApi.Tests.OrderControllerTests.Post_NullCustomerEmail_ReturnsValidationErrorWithoutSaving [19 ms]
+  Error Message:
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   System.NullReferenceException: Object reference not set to an instance of an object.
+   at OrderApi.Controllers.OrderController.Post(CreateOrderRequest x) in C:\Users\Kavin\OrderRefactoring\OrderApi\Controllers\OrderController.cs:line 58
+   at OrderApi.Tests.OrderControllerTests.<>c__DisplayClass1_0.<<Post_NullCustomerEmail_ReturnsValidationErrorWithoutSaving>b__0>d.MoveNext() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderControllerTests.cs:line 37
+--- End of stack trace from previous location ---
+   at Xunit.Record.ExceptionAsync(Func`1 testCode) in /_/src/xunit.v3.core/Record.cs:line 97
+  Stack Trace:
+     at OrderApi.Tests.OrderControllerTests.Post_NullCustomerEmail_ReturnsValidationErrorWithoutSaving() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderControllerTests.cs:line 41
+--- End of stack trace from previous location ---
+  Failed OrderApi.Tests.OrderControllerTests.Post_IncludesBothItemsInSubtotalAndTotal [116 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (170, 170, 2)
+Actual:   Tuple (120, 120, 1)
+  Stack Trace:
+     at OrderApi.Tests.OrderControllerTests.Post_IncludesBothItemsInSubtotalAndTotal() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderControllerTests.cs:line 25
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:04.91]     OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems [FAIL]
+[xUnit.net 00:00:04.91]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.91]       Expected: Tuple (170, 2, 170, 2)
+[xUnit.net 00:00:04.91]       Actual:   Tuple (120.0, 1, 120.0, 1)
+[xUnit.net 00:00:04.91]       Stack Trace:
+[xUnit.net 00:00:04.91]         C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs(51,0): at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems()
+[xUnit.net 00:00:04.91]         C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs(52,0): at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems()
+[xUnit.net 00:00:04.91]         C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs(52,0): at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems()
+[xUnit.net 00:00:04.91]         C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs(52,0): at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems()
+[xUnit.net 00:00:04.91]         C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs(52,0): at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems()
+[xUnit.net 00:00:04.91]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:04.96]   Finished:    OrderApi.Tests (ID = '6eb00c9c3cb0e148af08ad0b98257679da2fdcbc2efa57e9075e4c8fcdb113af')
+  Failed OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems [2 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (170, 2, 170, 2)
+Actual:   Tuple (120.0, 1, 120.0, 1)
+  Stack Trace:
+     at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs:line 51
+   at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs:line 52
+   at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs:line 52
+   at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs:line 52
+   at OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems() in C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrdersEndpointTests.cs:line 52
+--- End of stack trace from previous location ---
+
+Test Run Failed.
+Total tests: 4
+     Failed: 4
+ Total time: 6.1227 Seconds
