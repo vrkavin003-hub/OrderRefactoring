@@ -1,0 +1,57 @@
+dotnet restore .\OrderRefactoring.sln --force-evaluate
+  Determining projects to restore...
+  Restored C:\Users\Kavin\OrderRefactoring\OrderApi\OrderApi.csproj (in 367 ms).
+  Restored C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\OrderApi.Tests.csproj (in 384 ms).
+dotnet build .\OrderRefactoring.sln --no-restore
+  OrderApi -> C:\Users\Kavin\OrderRefactoring\OrderApi\bin\Debug\net10.0\OrderApi.dll
+  OrderApi.Tests -> C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\bin\Debug\net10.0\OrderApi.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.23
+dotnet test .\OrderRefactoring.sln --no-build --no-restore --logger 'console;verbosity=normal'
+Test run for C:\Users\Kavin\OrderRefactoring\OrderApi.Tests\bin\Debug\net10.0\OrderApi.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v4.0.1+0f7d528729 (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.44]   Discovering: OrderApi.Tests
+[xUnit.net 00:00:00.80]   Discovered:  OrderApi.Tests
+[xUnit.net 00:00:01.13]   Starting:    OrderApi.Tests
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "US", express: False, subtotalCents: 100000, expectedFee: 55) [33 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "GB", express: True, subtotalCents: 100000, expectedFee: 75) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "IN", express: False, subtotalCents: 9999, expectedFee: 20) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "GB", express: True, subtotalCents: 99999, expectedFee: 110) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "US", express: True, subtotalCents: 100000, expectedFee: 80) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "US", express: True, subtotalCents: 99999, expectedFee: 120) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "GB", express: False, subtotalCents: 100000, expectedFee: 50) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "IN", express: True, subtotalCents: 10000, expectedFee: 60) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesShippingRules(country: "IN", express: False, subtotalCents: 10000, expectedFee: 0) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_NullCustomerEmail_ReturnsValidationErrorWithoutSaving [6 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesDiscountAndRounding(country: "IN", subtotalCents: 50000, previousOrders: 3, discountCents: 5000) [1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesDiscountAndRounding(country: "IN", subtotalCents: 50000, previousOrders: 2, discountCents: 2500) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesDiscountAndRounding(country: "US", subtotalCents: 50000, previousOrders: 2, discountCents: 2500) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesDiscountAndRounding(country: "IN", subtotalCents: 49999, previousOrders: 3, discountCents: 0) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesDiscountAndRounding(country: "US", subtotalCents: 50000, previousOrders: 3, discountCents: 5000) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_PreservesDiscountAndRounding(country: "GB", subtotalCents: 50010, previousOrders: 2, discountCents: 2501) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_SingleItemAtQuantityBoundary_IncludesTheItem(quantity: 1, expectedSubtotal: 120) [5 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_SingleItemAtQuantityBoundary_IncludesTheItem(quantity: 100, expectedSubtotal: 12000) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_RoundsEachLineBeforeAddingTheSubtotal [2 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_OutOfRangeQuantityOnFirstItem_ReturnsValidationErrorWithoutSaving(quantity: 0) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_OutOfRangeQuantityOnFirstItem_ReturnsValidationErrorWithoutSaving(quantity: -1) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_OutOfRangeQuantityOnFirstItem_ReturnsValidationErrorWithoutSaving(quantity: 101) [< 1 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Post_ForwardsRequestCancellationTokenToEveryRepositoryCall [17 ms]
+  Passed OrderApi.Tests.OrderServiceTests.Create_IncludesBothItemsInSubtotalAndTotal [5 ms]
+[xUnit.net 00:00:03.87]   Finished:    OrderApi.Tests (ID = '6eb00c9c3cb0e148af08ad0b98257679da2fdcbc2efa57e9075e4c8fcdb113af')
+  Passed OrderApi.Tests.OrdersEndpointTests.Post_DatabaseSaveFailure_ReturnsSafeProblemDetailsWithoutSaving [2 s]
+  Passed OrderApi.Tests.OrdersEndpointTests.Post_InvalidRequest_ReturnsFieldErrorWithoutSaving(email: "student@example.com", quantity: 0, field: "items[0].quantity", message: "Quantity must be between 1 and 100.") [95 ms]
+  Passed OrderApi.Tests.OrdersEndpointTests.Post_InvalidRequest_ReturnsFieldErrorWithoutSaving(email: null, quantity: 1, field: "customerEmail", message: "Enter a customer email address.") [27 ms]
+  Passed OrderApi.Tests.OrdersEndpointTests.Post_DuplicateReference_ReturnsConflictWithoutInsertingAnotherOrder [125 ms]
+  Passed OrderApi.Tests.OrdersEndpointTests.Post_ReturnsCreatedAndPersistsBothItems [164 ms]
+  Passed OrderApi.Tests.OrdersEndpointTests.Post_ReferenceInsertedAfterLookup_ReturnsConflictForTheUniqueConstraint [138 ms]
+
+Test Run Successful.
+Total tests: 30
+     Passed: 30
+ Total time: 4.6299 Seconds
+dotnet test exit code: 0

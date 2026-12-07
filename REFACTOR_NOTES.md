@@ -334,3 +334,35 @@ The integration test starts the actual application and replaces the database opt
 | Unit, null customer email | `400` with a `customerEmail` validation error, no exception, zero saves | `NullReferenceException` from `.Trim()` and zero saves. The validation response was never reached. |
 | Unit, zero quantity on the first item | `400` with an `items[0].quantity` validation error for the range 1–100 and zero saves | `201` and one save to the fake. The first item was processed, but the quantity condition accepted zero. |
 | Integration, HTTP response and SQLite persistence | `201`, total `170` and two lines in both response and database | `201`, total `120` and one line in both response and database. The missing second item was never saved. |
+
+## Phase 4 and 5 verification
+
+The controller translates the service's creation, validation, and duplicate-reference results into HTTP responses. The service owns validation and pricing. The repository implements the EF Core queries and saves. Dependency injection gives each HTTP request its own service, repository, and database context scope. The Phase 3 data adapter and internal test constructor were removed. The unit tests call the service with a fake repository, and the HTTP tests cover the original status codes and error fields with isolated in-memory SQLite.
+
+### API behavior and compatibility
+
+- The POST route and request fields stay the same. Success keeps the existing `201` and JSON fields, including `ok`, `items`, and `createdAtUtc`. `createdAtUtc` now includes the explicit UTC suffix `Z` because the response uses the saved entity directly. EF Core populates the generated order ID during `SaveChangesAsync`, so a second query and `FirstOrDefaultAsync` are unnecessary.
+- Every item is validated and included in pricing. A null or blank email and a quantity outside `1` through `100` return a field-level `400`. The legacy basic email rule still requires an `@`. Customers previously charged on an incomplete subtotal can see different totals, discounts, or shipping fees because the calculation now includes all items. Valid pricing thresholds, fees, rates, and rounding rules are preserved.
+- The `400` and `409` bodies keep `ok`, `field`, and `message`. A reference collision returns `409` even when a competing insert wins after the initial lookup. Unexpected failures reach the centralized exception handler and return a safe `500 ProblemDetails` response. A client that previously treated an unsaved order as successful must now handle the error status.
+- Startup still calls `EnsureCreatedAsync` for the configured SQLite database. It runs once during startup, outside the HTTP request flow. Order creation uses the same database schema and unique reference index.
+
+### Findings mapped to the refactored code
+
+| # | Legacy finding | Refactored location and resolution |
+| --- | --- | --- |
+| 1 | Last item skipped | [OrderService.cs:83](OrderApi/Services/OrderService.cs#L83) processes every index, including the only index in a one-item order. |
+| 2 | Success after a failed save | [OrderService.cs:128](OrderApi/Services/OrderService.cs#L128) waits for the save before returning `Created`. [OrdersEndpointTests.cs:133](OrderApi.Tests/OrdersEndpointTests.cs#L133) checks a real insert failure. |
+| 3 | Missing email throws | [OrderService.cs:54](OrderApi/Services/OrderService.cs#L54) validates before calling `Trim()`. |
+| 4 | Zero quantity accepted | [OrderService.cs:91](OrderApi/Services/OrderService.cs#L91) enforces the inclusive range `1` through `100`. |
+| 5 | Four empty catches | [OrderRepository.cs:27](OrderApi/Repositories/OrderRepository.cs#L27) handles and logs the expected SQLite uniqueness conflict. Unexpected failures reach [Program.cs:16](OrderApi/Program.cs#L16). |
+| 6 | Synchronous database calls in async action | [OrderRepository.cs:12](OrderApi/Repositories/OrderRepository.cs#L12) through line 23 uses `AnyAsync`, `CountAsync`, `AddAsync`, and `SaveChangesAsync`. |
+| 7 | No automated baseline | [OrderServiceTests.cs:14](OrderApi.Tests/OrderServiceTests.cs#L14) and [OrdersEndpointTests.cs:39](OrderApi.Tests/OrdersEndpointTests.cs#L39) exercise the original scenarios. [Before](evidence/BEFORE_REFACTOR_TESTS.txt) and [after](evidence/AFTER_REFACTOR_TESTS.txt) results are recorded. |
+| 8 | One giant action | [OrderController.cs:12](OrderApi/Controllers/OrderController.cs#L12) delegates and maps the result. |
+| 9 | Business rules mixed with HTTP | [OrderService.cs:36](OrderApi/Services/OrderService.cs#L36) applies the rules. [OrderController.cs:17](OrderApi/Controllers/OrderController.cs#L17) selects the HTTP status and response. |
+| 10 | Controller coupled to EF Core | [OrderController.cs:9](OrderApi/Controllers/OrderController.cs#L9) takes `IOrderService`. [OrderService.cs:8](OrderApi/Services/OrderService.cs#L8) takes `IOrderRepository`. [Program.cs:10](OrderApi/Program.cs#L10) registers both as scoped. |
+| 11 | `Task<object>` response | [OrderController.cs:12](OrderApi/Controllers/OrderController.cs#L12) returns `Task<ActionResult<OrderResponse>>`. [OrderResponse.cs:3](OrderApi/Responses/OrderResponse.cs#L3) defines the named response. |
+| 12 | Missing cancellation token | [OrderController.cs:13](OrderApi/Controllers/OrderController.cs#L13), [OrderService.cs:77](OrderApi/Services/OrderService.cs#L77) and [OrderRepository.cs:12](OrderApi/Repositories/OrderRepository.cs#L12) forward the token through each layer. [OrderServiceTests.cs:75](OrderApi.Tests/OrderServiceTests.cs#L75) checks all three repository calls. |
+| 13 | Duplicate discount rules | [OrderService.cs:141](OrderApi/Services/OrderService.cs#L141) calculates the discount once for any supported destination. |
+| 14 | Magic numbers | [OrderService.cs:10](OrderApi/Services/OrderService.cs#L10) through line 34 names the limits, rates, thresholds, and fees. |
+| 15 | Deeply nested shipping logic | [OrderService.cs:152](OrderApi/Services/OrderService.cs#L152) selects the fee by country and delivery speed. |
+| 16 | Unclear variable names | [OrderService.cs:110](OrderApi/Services/OrderService.cs#L110) through line 125 names the previous-order count, subtotal, discount, shipping, and total. |
